@@ -17,7 +17,7 @@ Este repositorio nao aceita PRs de desafios.
 Para contribuir com desafios, use o repo `challenge_bank` e envie PR la.
 
 Repositorio de desafios:
-`https://github.com/henriqueluizp/challenge_bank`
+[challenge_bank](https://github.com/henriqueluizp/challenge_bank)
 
 ## Como funciona
 - O app consome desafios em JSON de um repositorio publico.
