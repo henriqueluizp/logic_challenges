@@ -44,9 +44,7 @@ class _ChallengeDetailPageState extends State<ChallengeDetailPage> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(challenge.title),
-      ),
+      appBar: AppBar(title: Text(challenge.title)),
       body: AppBackground(
         child: SafeArea(
           child: LayoutBuilder(
@@ -66,7 +64,7 @@ class _ChallengeDetailPageState extends State<ChallengeDetailPage> {
                           _ChallengeHeader(challenge: challenge),
                           const SizedBox(height: 24),
                           Text(
-                            'Seu codigo',
+                            'Seu coóigo',
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                           const SizedBox(height: 12),
@@ -77,6 +75,7 @@ class _ChallengeDetailPageState extends State<ChallengeDetailPage> {
                             style: GoogleFonts.jetBrainsMono(
                               fontSize: 13,
                               height: 1.4,
+                              color: Colors.white54,
                             ),
                             decoration: const InputDecoration(
                               hintText: 'Escreva sua solucao aqui...',
@@ -136,10 +135,9 @@ class _ChallengeDetailPageState extends State<ChallengeDetailPage> {
                               width: double.infinity,
                               padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .surfaceVariant
-                                    .withOpacity(0.9),
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.surfaceVariant.withOpacity(0.9),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: SelectableText(
@@ -191,8 +189,10 @@ class _ChallengeHeader extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: scheme.surfaceVariant,
                   borderRadius: BorderRadius.circular(999),
@@ -205,8 +205,10 @@ class _ChallengeHeader extends StatelessWidget {
               const SizedBox(width: 12),
               if (challenge.isCompleted)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: scheme.primary.withOpacity(0.2),
                     borderRadius: BorderRadius.circular(999),
