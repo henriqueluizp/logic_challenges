@@ -82,7 +82,7 @@ class _LanguageChallengesPageState extends State<LanguageChallengesPage> {
 
                               return ListView.separated(
                                 itemCount: challenges.length,
-                                separatorBuilder: (_, __) =>
+                                separatorBuilder: (context, index) =>
                                     const SizedBox(height: 12),
                                 itemBuilder: (context, index) {
                                   final challenge = challenges[index];

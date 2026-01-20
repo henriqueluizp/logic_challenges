@@ -38,6 +38,9 @@ dependencies:
   hive: ^2.2.3
   hive_flutter: ^1.1.0
   http: ^1.2.2
+  url_launcher: ^6.1.10
+  code_text_field: ^1.1.0
+  highlight: ^0.7.0
 
 dev_dependencies:
   flutter_test:

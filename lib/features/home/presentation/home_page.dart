@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/responsive/responsive.dart';
 import '../../../core/theme/app_background.dart';
+import 'package:url_launcher/url_launcher_string.dart';
 import '../../challenges/domain/challenge_repository.dart';
 import '../../challenges/domain/language.dart';
 import '../../challenges/presentation/language_challenges_page.dart';
@@ -50,7 +51,7 @@ class _HomePageState extends State<HomePage> {
             margin: const EdgeInsets.only(right: 16),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surfaceVariant,
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(999),
             ),
             child: const Text('Beta'),
@@ -106,12 +107,90 @@ class _HomePageState extends State<HomePage> {
                         },
                       ),
                     ),
+                    const SizedBox(height: 24),
+                    const FooterFullWidth(),
                   ],
                 );
               },
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class FooterFullWidth extends StatelessWidget {
+  const FooterFullWidth({super.key});
+
+  static const _repos = [
+    {
+      'name': 'logic_challenges',
+      'url': 'https://github.com/henriqueluizp/logic_challenges',
+    },
+    {
+      'name': 'challenge_bank',
+      'url': 'https://github.com/henriqueluizp/challenge_bank',
+    },
+  ];
+
+  Future<void> _open(String url) async {
+    try {
+      await launchUrlString(url, webOnlyWindowName: '_blank');
+    } catch (_) {}
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final width = MediaQuery.of(context).size.width;
+    return SizedBox(
+      width: double.infinity,
+      child: Column(
+        children: [
+          Container(height: 1, color: Colors.white12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: width > 1200 ? 1200 : width,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Icon(Icons.code, color: scheme.primary),
+                        const SizedBox(width: 12),
+                        Text(
+                          'Logic Challenges',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Wrap(
+                    spacing: 12,
+                    children: _repos.map((r) {
+                      return TextButton(
+                        onPressed: () => _open(r['url']!),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          foregroundColor: scheme.primary,
+                        ),
+                        child: Text(r['name']!),
+                      );
+                    }).toList(),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../widget/enhanced_code_editor.dart';
 
 import '../../../core/responsive/responsive.dart';
 import '../../../core/theme/app_background.dart';
@@ -21,7 +22,6 @@ class ChallengeDetailPage extends StatefulWidget {
 }
 
 class _ChallengeDetailPageState extends State<ChallengeDetailPage> {
-  final TextEditingController _controller = TextEditingController();
   bool _showSolution = false;
   bool _isCompleted = false;
 
@@ -33,7 +33,6 @@ class _ChallengeDetailPageState extends State<ChallengeDetailPage> {
 
   @override
   void dispose() {
-    _controller.dispose();
     super.dispose();
   }
 
@@ -64,24 +63,11 @@ class _ChallengeDetailPageState extends State<ChallengeDetailPage> {
                           _ChallengeHeader(challenge: challenge),
                           const SizedBox(height: 24),
                           Text(
-                            'Seu coóigo',
+                            'Seu código',
                             style: Theme.of(context).textTheme.bodyMedium,
                           ),
                           const SizedBox(height: 12),
-                          TextField(
-                            controller: _controller,
-                            minLines: 10,
-                            maxLines: 18,
-                            style: GoogleFonts.jetBrainsMono(
-                              fontSize: 13,
-                              height: 1.4,
-                              color: Colors.white54,
-                            ),
-                            decoration: const InputDecoration(
-                              hintText: 'Escreva sua solucao aqui...',
-                              contentPadding: EdgeInsets.all(16),
-                            ),
-                          ),
+                          const EnhancedCodeEditor(minLines: 10, maxLines: 18),
                           const SizedBox(height: 20),
                           Row(
                             children: [
@@ -109,6 +95,7 @@ class _ChallengeDetailPageState extends State<ChallengeDetailPage> {
                                 onPressed: _isCompleted
                                     ? null
                                     : () async {
+                                        final navigator = Navigator.of(context);
                                         await widget.repository.setCompleted(
                                           widget.challenge.id,
                                           true,
@@ -119,7 +106,7 @@ class _ChallengeDetailPageState extends State<ChallengeDetailPage> {
                                         setState(() {
                                           _isCompleted = true;
                                         });
-                                        Navigator.of(context).pop(true);
+                                        navigator.pop(true);
                                       },
                                 child: Text(
                                   _isCompleted
@@ -135,9 +122,10 @@ class _ChallengeDetailPageState extends State<ChallengeDetailPage> {
                               width: double.infinity,
                               padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.surfaceVariant.withOpacity(0.9),
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .surfaceContainerHighest
+                                    .withValues(alpha: 0.9),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: SelectableText(
@@ -194,7 +182,7 @@ class _ChallengeHeader extends StatelessWidget {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: scheme.surfaceVariant,
+                  color: scheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
@@ -210,7 +198,7 @@ class _ChallengeHeader extends StatelessWidget {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: scheme.primary.withOpacity(0.2),
+                    color: scheme.primary.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: const Text(
