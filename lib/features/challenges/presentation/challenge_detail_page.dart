@@ -130,6 +130,33 @@ class _ChallengeDetailPageState extends State<ChallengeDetailPage> {
                                         'Parar e exibir solução',
                                       ),
                                     ),
+                                    const Spacer(),
+                                    ElevatedButton(
+                                      onPressed: _isCompleted
+                                          ? null
+                                          : () async {
+                                              final navigator = Navigator.of(
+                                                context,
+                                              );
+                                              await widget.repository
+                                                  .setCompleted(
+                                                    widget.challenge.id,
+                                                    true,
+                                                  );
+                                              if (!mounted) {
+                                                return;
+                                              }
+                                              setState(() {
+                                                _isCompleted = true;
+                                              });
+                                              navigator.pop(true);
+                                            },
+                                      child: Text(
+                                        _isCompleted
+                                            ? 'Concluído'
+                                            : 'Marcar como concluído',
+                                      ),
+                                    ),
                                   ],
                                 ),
                                 if (_showSolution)
