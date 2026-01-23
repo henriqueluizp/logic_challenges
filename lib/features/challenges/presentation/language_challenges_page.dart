@@ -38,86 +38,35 @@ class _LanguageChallengesPageState extends State<LanguageChallengesPage> {
   @override
   Widget build(BuildContext context) {
     final padding = Responsive.horizontalPadding(context);
+
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      extendBodyBehindAppBar: true,
+      backgroundColor: Theme.of(context).colorScheme.background,
       appBar: AppBar(title: Text(widget.language.label)),
       body: AppBackground(
         child: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              return Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: 920,
-                    minHeight: constraints.maxHeight,
-                  ),
-                  child: Padding(
-                    padding: padding,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _HeaderCard(language: widget.language),
-                        const SizedBox(height: 24),
-                        Expanded(
-                          child: FutureBuilder<List<Challenge>>(
-                            future: _challengesFuture,
-                            builder: (context, snapshot) {
-                              if (snapshot.connectionState ==
-                                  ConnectionState.waiting) {
-                                return const Center(
-                                  child: CircularProgressIndicator(),
-                                );
-                              }
-                              if (snapshot.hasError) {
-                                return const Text(
-                                  'Nao foi possivel carregar os desafios desta linguagem.',
-                                );
-                              }
-
-                              final challenges = snapshot.data ?? [];
-                              if (challenges.isEmpty) {
-                                return const Text('Nenhum desafio encontrado.');
-                              }
-
-                              return ListView.separated(
-                                itemCount: challenges.length,
-                                separatorBuilder: (context, index) =>
-                                    const SizedBox(height: 12),
-                                itemBuilder: (context, index) {
-                                  final challenge = challenges[index];
-                                  return ChallengeCard(
-                                    challenge: challenge,
-                                    onTap: () async {
-                                      final updated =
-                                          await Navigator.of(
-                                            context,
-                                          ).push<bool>(
-                                            MaterialPageRoute(
-                                              builder: (_) =>
-                                                  ChallengeDetailPage(
-                                                    repository:
-                                                        widget.repository,
-                                                    challenge: challenge,
-                                                  ),
-                                            ),
-                                          );
-                                      if (updated == true && mounted) {
-                                        setState(_loadChallenges);
-                                      }
-                                    },
-                                  );
-                                },
-                              );
-                            },
-                          ),
-                        ),
-                      ],
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 920),
+              child: Padding(
+                padding: padding,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    HeaderCard(language: widget.language),
+                    const SizedBox(height: 24),
+                    Expanded(
+                      child: ChallengesList(
+                        challengesFuture: _challengesFuture,
+                        onChallengeUpdated: () {
+                          setState(_loadChallenges);
+                        },
+                        repository: widget.repository,
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-              );
-            },
+              ),
+            ),
           ),
         ),
       ),
@@ -125,8 +74,8 @@ class _LanguageChallengesPageState extends State<LanguageChallengesPage> {
   }
 }
 
-class _HeaderCard extends StatelessWidget {
-  const _HeaderCard({required this.language});
+class HeaderCard extends StatelessWidget {
+  const HeaderCard({required this.language, super.key});
 
   final Language language;
 
@@ -151,6 +100,67 @@ class _HeaderCard extends StatelessWidget {
           const Text('Escolha um desafio e resolva no seu ritmo.'),
         ],
       ),
+    );
+  }
+}
+
+class ChallengesList extends StatelessWidget {
+  const ChallengesList({
+    required this.challengesFuture,
+    required this.onChallengeUpdated,
+    required this.repository,
+    super.key,
+  });
+
+  final Future<List<Challenge>> challengesFuture;
+  final VoidCallback onChallengeUpdated;
+  final ChallengeRepository repository;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<Challenge>>(
+      future: challengesFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) {
+          return const Center(
+            child: Text(
+              'Não foi possível carregar os desafios desta linguagem.',
+            ),
+          );
+        }
+
+        final challenges = snapshot.data ?? [];
+        if (challenges.isEmpty) {
+          return const Center(child: Text('Nenhum desafio encontrado.'));
+        }
+
+        return ListView.separated(
+          itemCount: challenges.length,
+          separatorBuilder: (context, index) => const SizedBox(height: 12),
+          itemBuilder: (context, index) {
+            final challenge = challenges[index];
+            return ChallengeCard(
+              challenge: challenge,
+              onTap: () async {
+                final updated = await Navigator.of(context).push<bool>(
+                  MaterialPageRoute(
+                    builder: (_) => ChallengeDetailPage(
+                      repository: repository,
+                      challenge: challenge,
+                    ),
+                  ),
+                );
+                if (updated == true) {
+                  onChallengeUpdated();
+                }
+              },
+            );
+          },
+        );
+      },
     );
   }
 }
