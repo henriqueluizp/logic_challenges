@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-// Avoid referencing the global theme here. Use local color tokens so the
-// widget is self-contained and won't trigger theme-related warnings in tests.
 import '../domain/challenge.dart';
 
 class ChallengeCard extends StatefulWidget {
@@ -22,11 +20,8 @@ class _ChallengeCardState extends State<ChallengeCard> {
   static const Color _kText = Color(0xFFE6EAF2);
   static const Color _kAccent = Color(0xFF62D2B2);
 
-  // Toggle this to `true` to visually debug whether the border is being
-  // painted. Set back to `false` after verification.
-  // Enable visible debug border so we can verify the border is actually drawn.
-  // Set to `false` after verification.
-  static const bool _debugShowBorder = true;
+  // Desativei o modo de depuração para evitar bordas vermelhas.
+  static const bool _debugShowBorder = false;
 
   @override
   Widget build(BuildContext context) {
@@ -98,86 +93,41 @@ class _ChallengeCardState extends State<ChallengeCard> {
                     decoration: BoxDecoration(
                       // accentMuted @ ~85%
                       color: const Color(0xDD1B2A2A),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: const Color(0x2E62D2B2), // accent @ ~18%
-                        width: 1,
-                      ),
+                      borderRadius: BorderRadius.circular(999),
                     ),
-                    child: Icon(
-                      completed ? Icons.check_rounded : Icons.code_rounded,
-                      size: 18,
-                      color: _kAccent,
-                    ),
+                    child: const Icon(Icons.code, color: _kAccent),
                   ),
-
-                  const SizedBox(width: 14),
-
-                  Expanded(
-                    child: Text(
-                      widget.challenge.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: _kText,
-                      ),
-                    ),
-                  ),
-
                   const SizedBox(width: 12),
-
-                  // Badge status
-                  if (completed)
-                    _Pill(
-                      text: 'Concluído',
-                      bg: const Color(0x2462D2B2), // accent @ ~14%
-                      border: const Color(0x4762D2B2), // accent @ ~28%
-                      fg: _kAccent,
-                    )
-                  else
-                    _Pill(
-                      text: widget.challenge.level.labelPt,
-                      bg: const Color(0xB3151922), // surface @ ~70%
-                      border: const Color(0x1AFFFFFF), // white @ 10%
-                      fg: const Color(0xD9E6EAF2), // text @ 85%
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          widget.challenge.title,
+                          style: const TextStyle(
+                            color: _kText,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Chip(
+                          label: Text(
+                            completed ? 'Concluído' : 'Pendente',
+                            style: TextStyle(
+                              color: completed ? Colors.white : _kText,
+                            ),
+                          ),
+                          backgroundColor: completed
+                              ? _kAccent
+                              : const Color(0xFF1C2230),
+                        ),
+                      ],
                     ),
+                  ),
                 ],
               ),
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _Pill extends StatelessWidget {
-  const _Pill({
-    required this.text,
-    required this.bg,
-    required this.border,
-    required this.fg,
-  });
-
-  final String text;
-  final Color bg;
-  final Color border;
-  final Color fg;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: border, width: 1),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: fg),
       ),
     );
   }

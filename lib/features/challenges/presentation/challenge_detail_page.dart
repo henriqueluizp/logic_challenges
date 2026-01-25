@@ -65,6 +65,7 @@ class _ChallengeDetailPageState extends State<ChallengeDetailPage> {
   Widget build(BuildContext context) {
     final padding = Responsive.horizontalPadding(context);
     final challenge = widget.challenge;
+    final isMobile = MediaQuery.of(context).size.width < 600;
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.background,
@@ -77,7 +78,7 @@ class _ChallengeDetailPageState extends State<ChallengeDetailPage> {
                 child: Center(
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
-                      maxWidth: 920,
+                      maxWidth: isMobile ? double.infinity : 920,
                       minHeight: constraints.maxHeight,
                     ),
                     child: Padding(
@@ -115,49 +116,85 @@ class _ChallengeDetailPageState extends State<ChallengeDetailPage> {
                                   maxLines: 18,
                                 ),
                                 const SizedBox(height: 20),
-                                Row(
-                                  children: [
-                                    OutlinedButton(
-                                      onPressed: () {
-                                        Navigator.of(context).pop(false);
-                                      },
-                                      child: const Text('Voltar aos desafios'),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    ElevatedButton(
-                                      onPressed: _stopTimer,
-                                      child: const Text(
-                                        'Parar e exibir solução',
-                                      ),
-                                    ),
-                                    const Spacer(),
-                                    ElevatedButton(
-                                      onPressed: _isCompleted
-                                          ? null
-                                          : () async {
-                                              final navigator = Navigator.of(
-                                                context,
-                                              );
-                                              await widget.repository
-                                                  .setCompleted(
-                                                    widget.challenge.id,
-                                                    true,
-                                                  );
-                                              if (!mounted) {
-                                                return;
-                                              }
-                                              setState(() {
-                                                _isCompleted = true;
-                                              });
-                                              navigator.pop(true);
+                                Container(
+                                  width: double.infinity,
+                                  child: Wrap(
+                                    alignment: isMobile
+                                        ? WrapAlignment.end
+                                        : WrapAlignment.spaceBetween,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    spacing: isMobile ? 8 : 16,
+                                    runSpacing: isMobile ? 8 : 0,
+                                    children: [
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          OutlinedButton(
+                                            onPressed: () {
+                                              Navigator.of(context).pop(false);
                                             },
-                                      child: Text(
-                                        _isCompleted
-                                            ? 'Concluído'
-                                            : 'Marcar como concluído',
+                                            style: OutlinedButton.styleFrom(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 24,
+                                                    vertical: 12,
+                                                  ),
+                                            ),
+                                            child: const Text(
+                                              'Voltar aos desafios',
+                                            ),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          ElevatedButton(
+                                            onPressed: _stopTimer,
+                                            style: ElevatedButton.styleFrom(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 24,
+                                                    vertical: 12,
+                                                  ),
+                                            ),
+                                            child: const Text(
+                                              'Parar e exibir solução',
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                    ),
-                                  ],
+                                      ElevatedButton(
+                                        onPressed: _isCompleted
+                                            ? null
+                                            : () async {
+                                                final navigator = Navigator.of(
+                                                  context,
+                                                );
+                                                await widget.repository
+                                                    .setCompleted(
+                                                      widget.challenge.id,
+                                                      true,
+                                                    );
+                                                if (!mounted) {
+                                                  return;
+                                                }
+                                                setState(() {
+                                                  _isCompleted = true;
+                                                });
+                                                navigator.pop(true);
+                                              },
+                                        style: ElevatedButton.styleFrom(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 24,
+                                            vertical: 12,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          _isCompleted
+                                              ? 'Concluído'
+                                              : 'Marcar como concluído',
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                                 if (_showSolution)
                                   SolutionSection(solution: challenge.solution),
@@ -243,7 +280,7 @@ class _ChallengeHeader extends StatelessWidget {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: scheme.primary.withValues(alpha: 0.2),
+                    color: scheme.primary.withOpacity(0.2),
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: const Text(
@@ -278,11 +315,11 @@ class SolutionSection extends StatelessWidget {
           decoration: BoxDecoration(
             color: Theme.of(
               context,
-            ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.9),
+            ).colorScheme.surfaceContainerHighest.withOpacity(0.9),
             borderRadius: BorderRadius.circular(12),
           ),
           child: SelectableText(
-            solution.replaceAll('\\n', '\n'),
+            solution.replaceAll('\n', '\n'),
             style: GoogleFonts.jetBrainsMono(fontSize: 13, height: 1.4),
           ),
         ),

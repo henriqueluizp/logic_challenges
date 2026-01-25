@@ -37,18 +37,20 @@ class _LanguageChallengesPageState extends State<LanguageChallengesPage> {
 
   @override
   Widget build(BuildContext context) {
-    final padding = Responsive.horizontalPadding(context);
-
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.background,
-      appBar: AppBar(title: Text(widget.language.label)),
+      appBar: AppBar(
+        title: Text(widget.language.label),
+        backgroundColor: Theme.of(context).colorScheme.background,
+        elevation: 0,
+      ),
       body: AppBackground(
         child: SafeArea(
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 920),
               child: Padding(
-                padding: padding,
+                padding: Responsive.horizontalPadding(context),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -57,9 +59,7 @@ class _LanguageChallengesPageState extends State<LanguageChallengesPage> {
                     Expanded(
                       child: ChallengesList(
                         challengesFuture: _challengesFuture,
-                        onChallengeUpdated: () {
-                          setState(_loadChallenges);
-                        },
+                        onChallengeUpdated: _loadChallenges,
                         repository: widget.repository,
                       ),
                     ),
@@ -81,11 +81,10 @@ class HeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: scheme.surface,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Colors.white10),
       ),
@@ -137,26 +136,28 @@ class ChallengesList extends StatelessWidget {
           return const Center(child: Text('Nenhum desafio encontrado.'));
         }
 
-        return ListView.separated(
+        return ListView.builder(
           itemCount: challenges.length,
-          separatorBuilder: (context, index) => const SizedBox(height: 12),
           itemBuilder: (context, index) {
             final challenge = challenges[index];
-            return ChallengeCard(
-              challenge: challenge,
-              onTap: () async {
-                final updated = await Navigator.of(context).push<bool>(
-                  MaterialPageRoute(
-                    builder: (_) => ChallengeDetailPage(
-                      repository: repository,
-                      challenge: challenge,
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: ChallengeCard(
+                challenge: challenge,
+                onTap: () async {
+                  final updated = await Navigator.of(context).push<bool>(
+                    MaterialPageRoute(
+                      builder: (_) => ChallengeDetailPage(
+                        repository: repository,
+                        challenge: challenge,
+                      ),
                     ),
-                  ),
-                );
-                if (updated == true) {
-                  onChallengeUpdated();
-                }
-              },
+                  );
+                  if (updated == true) {
+                    onChallengeUpdated();
+                  }
+                },
+              ),
             );
           },
         );
