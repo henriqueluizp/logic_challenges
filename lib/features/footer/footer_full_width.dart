@@ -29,7 +29,6 @@ class FooterFullWidth extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 20),
       decoration: BoxDecoration(
-        color: const Color(0xFF121212),
         border: Border(top: BorderSide(color: Colors.white12)),
       ),
       child: ConstrainedBox(
